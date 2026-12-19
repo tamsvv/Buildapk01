@@ -25,7 +25,18 @@ jobs:
 
       - name: Build APK
         working-directory: AUTO_TOOL
-        run: gradle assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          gradle assembleDebug --console=plain 2>&1 | tee build.log
+
+      - name: Hiện lỗi chính
+        if: failure()
+        working-directory: AUTO_TOOL
+        run: |
+          echo "===== LỖI CHÍNH ====="
+          grep -n -E "^e: |error:|What went wrong|Execution failed|Could not|FAILED" build.log | head -40
+          echo "===== 30 DÒNG SAU 'What went wrong' ====="
+          grep -A 30 "What went wrong" build.log | head -60
 
       - uses: actions/upload-artifact@v4
         with:
